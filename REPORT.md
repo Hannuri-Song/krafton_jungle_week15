@@ -6,7 +6,7 @@
 
 | 반 | 팀명 | 팀원 | 구현·리뷰 방식 |
 |---|---|---|---|
-| | | | |
+| 302 | 9조 | 김현광, 송한누리, 이성현 | 각자 구현 후 PR |
 
 ---
 
@@ -36,6 +36,8 @@ text
 판단한 지점과 틀리기 쉬운 부분을 씁니다.
 
 ### 2.1 BPE (`get_pair_counts`, `merge_pair`, `train`)
+- merge_pair : 매칭 되면 두 칸을 건너 뛰어야 하기 때문에 +=2 해야 하는 것
+- train : 사전의 양방향 갱신이 중요하다.
 ### 2.2 Dataset (`GPTDatasetV1`)·Embedding
 ### 2.3 Attention (single-head, causal multi-head)
 ### 2.4 Block·GPT (LayerNorm, FeedForward, TransformerBlock, GPTModel, `calc_loss_batch`, generation)
@@ -117,8 +119,12 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 ### Day 2 — byte-level BPE
 
 1. byte token과 BPE merge token의 차이는 무엇인가?
+    - byte token은 문자열을 UTF-8로 변환했을 때 바이트 하나에 대응하는 기본 토큰이다.
+    BPE merge token은 학습 과정에서 자주 인접하는 두 토큰을 합쳐 사전에 추가한 토큰이다.
 2. 한글 한 글자가 3 byte인데 decode 후 원문이 복원되는 이유는 무엇인가?
+    - 각 토큰이 나타내는 바이트들을 순서대로 모두 이어 붙인 뒤, 마지막에 한 번만 UTF-8로 디코딩하기 때문이다.
 3. BPE 학습은 한 번 반복할 때 무엇을 고르고 어디에 기록하며, 언제 멈추는가?
+    - 매 반복마다 현재 토큰 목록에서 가장 자주 등장하는 인접 pair를 고른다. 두 토큰을 합친 새 토큰을 id_to_token과 token_to_id에 등록하고, 선택한 pair를 merges에 순서대로 기록한다. 이후 현재 토큰 목록에도 병합을 적용한다. 사전 크기가 vocab_size에 도달하거나, 인접 pair가 없거나, 가장 많이 나온 pair의 빈도가 2 미만이면 멈춘다.
 
 ### Day 3 — Next-token Dataset과 Embedding
 
