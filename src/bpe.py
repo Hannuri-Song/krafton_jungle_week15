@@ -29,7 +29,12 @@ def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
 
     힌트: zip(ids, ids[1:])를 쓰면 인접 쌍을 순회할 수 있습니다.
     """
-    raise NotImplementedError("get_pair_counts를 구현하세요.")
+    counts = {}
+    # 한 칸 밀린 리스트와 묶으면 각 토큰이 바로 오른쪽 토큰과 짝을 이룹니다.
+    for pair in zip(ids, ids[1:]):
+        # 처음 보는 쌍은 0에서 시작하고, 다시 나오면 기존 횟수에 1을 더합니다.
+        counts[pair] = counts.get(pair, 0) + 1
+    return counts
 
 
 def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
@@ -45,7 +50,20 @@ def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     - 왼쪽부터 훑으면서 매칭되면 두 칸을 건너뜁니다. 겹쳐서 치환하면 안 됩니다.
     - 입력 리스트를 제자리에서 수정하지 말고 새 리스트를 반환하세요.
     """
-    raise NotImplementedError("merge_pair를 구현하세요.")
+    # 원본을 보존하기 위해 병합 결과는 새 리스트에 담습니다.
+    merged_ids = []
+    index = 0
+    while index < len(ids):
+        # 오른쪽 이웃이 있을 때만 두 토큰이 지정한 쌍과 일치하는지 확인합니다.
+        if index + 1 < len(ids) and (ids[index], ids[index + 1]) == pair:
+            merged_ids.append(new_id)
+            # 방금 합친 두 토큰을 다음 병합에서 다시 쓰지 않습니다.
+            index += 2
+        else:
+            # 현재 토큰은 그대로 남기고, 오른쪽 토큰부터 다시 비교합니다.
+            merged_ids.append(ids[index])
+            index += 1
+    return merged_ids
 
 
 class BPETokenizer:
@@ -96,7 +114,25 @@ class BPETokenizer:
         self._init_special_tokens()
         ids = [b + BYTE_OFFSET for b in corpus.encode("utf-8")]
         while len(self.id_to_token) < self.vocab_size:
-            raise NotImplementedError("BPETokenizer.train의 병합 루프를 구현하세요.")
+            # 현재 토큰 목록에는 앞선 병합이 반영되어 있으므로 이웃 쌍을 다시 셉니다.
+            counts = get_pair_counts(ids)
+            if not counts:
+                break
+            # max에서 ID에 음수를 붙이면 빈도가 같을 때 더 작은 ID가 우선합니다.
+            pair = max(counts, key=lambda pair: (counts[pair], -pair[0], -pair[1]))
+            # 가장 자주 나온 쌍도 한 번뿐이면 더 이상 병합하지 않습니다.
+            if counts[pair] < 2:
+                break
+
+            # 다음 ID를 부여하고, 두 토큰의 원래 바이트를 이어 새 토큰으로 등록합니다.
+            new_id = len(self.id_to_token)
+            first, second = pair
+            new_token = self.id_to_token[first] + self.id_to_token[second]
+            self.id_to_token[new_id] = new_token
+            self.token_to_id[new_token] = new_id
+            # encode가 같은 순서로 적용할 수 있게 기록하고, 학습 중인 목록에도 적용합니다.
+            self.merges.append(pair)
+            ids = merge_pair(ids, pair, new_id)
         return self
 
     def save(self, path):
