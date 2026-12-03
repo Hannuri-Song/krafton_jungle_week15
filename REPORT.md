@@ -39,6 +39,7 @@ text
 - merge_pair : 매칭 되면 두 칸을 건너 뛰어야 하기 때문에 +=2 해야 하는 것
 - train : 사전의 양방향 갱신이 중요하다.
 ### 2.2 Dataset (`GPTDatasetV1`)·Embedding
+- for문의 마지막 시작 위치가 전체 길이에서 max_length만큼이라는 것을 생각해야 함.
 ### 2.3 Attention (single-head, causal multi-head)
 ### 2.4 Block·GPT (LayerNorm, FeedForward, TransformerBlock, GPTModel, `calc_loss_batch`, generation)
 ### 2.5 분류 (`prepare_for_classification`, `last_token_logits`)
@@ -129,8 +130,12 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 ### Day 3 — Next-token Dataset과 Embedding
 
 1. input과 target이 한 칸 차이인 이유는 무엇인가?
+    - 지금까지의 입력을 바탕으로 다음 토큰을 예측하도록 학습하기 때문에 target은 input보다
+    한칸 뒤로 이동한다.
 2. stride를 max_length보다 작게 하면 샘플 수와 겹침이 어떻게 달라지는가?
+    - 같은 데이터에서 샘플 수가 늘어나며, 인접한 두 input 샘플은 max_length - stride개의 토큰이 겹친다.
 3. token embedding과 position embedding은 각각 무엇을 표현하는가?
+    - token embedding은 각 토큰의 정체와 특성을 나타내는 벡터다. 같은 토큰 ID라면 어느 위치에 등장해도 처음 조회하는 token embedding은 같다. 문맥에 따른 표현은 이후 transformer 층을 통과하면서 만들어진다. 반면 position embedding은 토큰이 놓인 위치를 나타내는 벡터다. self-attention만으로는 토컨의 순서를 구분할 수 없어서 위치 정보를 따로 제공해야 한다. 학습 가능한 절대 위치 임베딩을 사용하는 모델에서는 두 벡터를 더해 토큰 정보와 위치 정보를 함께 제공한다.
 
 ### Day 4 — Single-head scaled dot-product attention
 
