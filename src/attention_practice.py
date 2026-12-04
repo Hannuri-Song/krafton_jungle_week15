@@ -40,4 +40,17 @@ def scaled_dot_product_attention(queries, keys, values, mask=None, dropout=None)
     - softmax 축이 마지막 축이 아님             -> 행 합이 1이 아님
     - mask의 True/False를 반대로 사용           -> 미래 weight 테스트 실패
     """
-    raise NotImplementedError("scaled_dot_product_attention을 구현하세요.")
+    # 각 Query와 모든 Key를 내적합니다. 마지막 두 축만 바꿔 배치와 head 축을 보존합니다.
+    attn_scores = queries @ keys.transpose(-2, -1)
+    if mask is not None:
+        # True인 위치를 -∞로 채우면 softmax 이후 해당 위치의 가중치가 0이 됩니다.
+        attn_scores = attn_scores.masked_fill(mask, -torch.inf)
+
+    # 벡터 길이 D의 제곱근으로 점수 크기를 조절하고, 후보별 비율의 합을 1로 맞춥니다.
+    attn_weights = torch.softmax(attn_scores / keys.size(-1) ** 0.5, dim=-1)
+
+    # Dropout은 Value를 섞는 데 쓸 가중치에 적용하고, 원래 가중치는 반환용으로 보존합니다.
+    value_weights = dropout(attn_weights) if dropout is not None else attn_weights
+    # 각 후보의 Value 벡터를 참고 비율만큼 곱해 더하면 위치별 문맥 벡터가 됩니다.
+    context_vec = value_weights @ values
+    return context_vec, attn_weights
