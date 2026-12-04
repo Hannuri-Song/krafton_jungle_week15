@@ -140,8 +140,14 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 ### Day 4 — Single-head scaled dot-product attention
 
 1. attention score의 (i, j)는 무엇을 뜻하는가?
+    - i번째 토큰의 query와 j번째 토큰의 keys의 내적.
+    i번째 토큰이 j번째 토큰의 정보를 얼마나 참고할지 결정하는 점수다.
 2. score를 sqrt(head_dim)으로 나누는 이유는 무엇인가?
+    - gradient가 작아지는 것을 피하여 훈련 성능을 높이기 위해서.
+    차원이 커지면 내적값의 크기도 커지기 쉬워서, softmax가 한쪽으로 몰릴 수 있다.
 3. causal mask의 대각선을 가리면 안 되는 이유는 무엇인가?
+    - causal mask는 미래 토큰은 가리고 현재 토큰만을 참고할 수 있게 하는 기법인데,
+    대각선을 가리면 첫 번째 토큰은 참고할 위치가 하나도 없어지고, masking에 의해 모든 점수가 -inf가 되어 NaN이 발생할 수 있다.
 
 ### Day 5 — Causal Multi-Head Attention
 
