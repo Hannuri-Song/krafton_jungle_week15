@@ -152,9 +152,13 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 ### Day 5 — Causal Multi-Head Attention
 
 1. Day 4의 attention 함수를 head마다 반복 호출하지 않고 한 번에 쓸 수 있는 이유는 무엇인가?
+    - 마지막 두 차원을 기준으로 attention을 계산하도록 구현되어 있기 때문이다.
 2. multi-head attention은 Q, K, V를 여러 head로 나누고 다시 합쳐 무엇을 얻으려 하는가?
+    - 각 head가 서로 다른 관점에서 토큰 간 관계를 학습하고, 그 결과를 합쳐 다양한 문맥 정보를 반영한 컨텍스트 벡터를 얻기 위해서.
 3. 미래 token을 바꿔도 과거 출력이 변하지 않는다는 검증은 무엇을 보장하는가?
+    - causal mask가 잘 작동한다는 뜻으로 미래 토큰의 정보가 과거 위치의 출력에 누출되지 않음을 검증한다.
 4. transpose 후 view 전에 contiguous()가 필요한 이유는 무엇인가?
+    - 메모리가 연속적이지 않을 수 있기 때문에.
 
 ### Day 6 — LayerNorm, FeedForward, TransformerBlock
 
