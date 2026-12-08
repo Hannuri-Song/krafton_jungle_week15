@@ -66,7 +66,8 @@ text
 | Basic | 3000 | 128 | | | | 미실행 | |
 
 - 실행 환경 (로컬 CPU / Colab GPU 등): 로컬 CPU, Python 3.13.7, PyTorch 2.15.0+cpu
-- loss curve: (이미지 첨부)
+- loss curve:
+
   **Smoke**
   
   ![Smoke 학습 및 검증 loss](docs/smoke_output.png)
