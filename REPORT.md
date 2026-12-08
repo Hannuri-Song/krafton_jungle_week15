@@ -67,14 +67,17 @@ text
 
 - 실행 환경 (로컬 CPU / Colab GPU 등): 로컬 CPU, Python 3.13.7, PyTorch 2.15.0+cpu
 - loss curve: (이미지 첨부)
-- 완료한 가장 큰 규모의 생성 예시 (prompt, 생성 방식, 결과):
-    규모: Light
-    prompt: 이 영화는
-    생성 방식: greedy, temperature = 0.0, 최대 40 토큰 추가
-    결과:
-        이 영화는건가 있는 이영화는건는 이야기 영화. 계 그리고에 이야기
-        정말이는건
-        정말이 있는건가 있었다면 계이가
+- 완료한 가장 큰 규모의 생성 예시:
+  - 규모: Light
+  - prompt: `이 영화는`
+  - 생성 방식: greedy, `temperature=0.0`, 최대 40토큰 추가
+  - 결과:
+
+    ```text
+    이 영화는건가 있는 이영화는건는 이야기 영화. 계 그리고에 이야기
+    정말이는건
+    정말이 있는건가 있었다면 계이가
+    ```
 - 감성 분류 실행 조건 (backbone, 데이터 수, max_length, epoch):
 
 | backbone | 학습 데이터 수 | 검증 데이터 수 | max_length | epoch |
