@@ -68,11 +68,13 @@ text
 - 실행 환경 (로컬 CPU / Colab GPU 등): 로컬 CPU, Python 3.13.7, PyTorch 2.15.0+cpu
 - loss curve: (이미지 첨부)
   **Smoke**
+  
   ![Smoke 학습 및 검증 loss](docs/smoke_output.png)
 
   **Light**
-  ![Light 학습 및 검증 loss](docs/light_output.png)
   
+  ![Light 학습 및 검증 loss](docs/light_output.png)
+
 - 완료한 가장 큰 규모의 생성 예시:
   - 규모: Light
   - prompt: `이 영화는`
