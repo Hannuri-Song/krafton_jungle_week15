@@ -12,8 +12,13 @@
 
 ## 1. 전체 흐름
 
-text -> token -> Dataset -> attention -> GPT -> loss·classification이 어떻게 연결되는지 설명합니다.
-대표 tensor 상태는 `python tools/selfcheck.py --day 7 --trace`로 확인할 수 있습니다.
+Smoke 모델의 shape trace 실험을 기준으로 작성
+
+- B = 2: 배치의 문장 수
+- T = 8: 문장당 입력 토큰 수
+- C = 64: 토큰 벡터의 차원 수
+- H = 4: attention head 수
+- V = 300: 어휘 수
 
 ```text
 text
@@ -29,6 +34,9 @@ text
 
 설명:
 
+![GPT 전체 흐름과 텐서 크기](docs/gpt_pipeline_shapes.png)
+
+![Causal Multi-Head Attention 구조와 내부 연산](docs/causal_multihead_attention_v2.png)
 ---
 
 ## 2. 핵심 구현
