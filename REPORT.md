@@ -59,7 +59,10 @@ text
 - 전체 테스트 결과 (`python tools/selfcheck.py --all`): 84 tests passed
 - 초기 loss와 `ln(vocab_size)` 비교: 5.902 vs ln(300) 약 5.704
 - causal mask 확인 (mask 적용 전·후 attention matrix, 미래 token 변경 실험):
-- tiny-batch overfit: 초기 loss 5.7183 -> 최종 loss 0.0030 (200 step)
+
+  ![Causal mask 적용 전후 및 미래 토큰 변경 실험](docs/masking_test.png)
+
+- tiny-batch overfit: 초기 loss 5.7183 → 최종 loss 0.0030 (200 step)
 
 ---
 
