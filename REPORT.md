@@ -48,10 +48,10 @@ text
 
 ## 3. 검증 결과
 
-- 전체 테스트 결과 (`python tools/selfcheck.py --all`):
-- 초기 loss와 `ln(vocab_size)` 비교: ____ vs ____
+- 전체 테스트 결과 (`python tools/selfcheck.py --all`): 84 tests passed
+- 초기 loss와 `ln(vocab_size)` 비교: 5.902 vs ln(300) 약 5.704
 - causal mask 확인 (mask 적용 전·후 attention matrix, 미래 token 변경 실험):
-- tiny-batch overfit: 초기 loss ____ -> 최종 loss ____ (____ step)
+- tiny-batch overfit: 초기 loss 5.7183 -> 최종 loss 0.0030 (200 step)
 
 ---
 
@@ -61,15 +61,42 @@ text
 
 | 규모 | vocab | context | parameter 수 | step | 실행 범위 | train loss 변화 | validation loss 변화 |
 |---|---:|---:|---:|---:|---|---|---|
-| Smoke | 300 | 32 | | | | | |
-| Light | 1000 | 64 | | | | | |
-| Basic | 3000 | 128 | | | | | |
+| Smoke | 300 | 32 | 140,160| 67 | 1 epoch | 5.750 → 4.556 | 5.802 → 4.434 |
+| Light | 1000 | 64 | 660,224 | 800 | 5 epochs | 7.058 → 5.440 | 7.064 → 5.633 |
+| Basic | 3000 | 128 | | | | 미실행 | |
 
-- 실행 환경 (로컬 CPU / Colab GPU 등):
+- 실행 환경 (로컬 CPU / Colab GPU 등): 로컬 CPU, Python 3.13.7, PyTorch 2.15.0+cpu
 - loss curve: (이미지 첨부)
 - 완료한 가장 큰 규모의 생성 예시 (prompt, 생성 방식, 결과):
+    규모: Light
+    prompt: 이 영화는
+    생성 방식: greedy, temperature = 0.0, 최대 40 토큰 추가
+    결과:
+        이 영화는건가 있는 이영화는건는 이야기 영화. 계 그리고에 이야기
+        정말이는건
+        정말이 있는건가 있었다면 계이가
 - 감성 분류 실행 조건 (backbone, 데이터 수, max_length, epoch):
-- 감성 분류 loss, 관찰 정확도, 예측 예시:
+
+| backbone | 학습 데이터 수 | 검증 데이터 수 | max_length | epoch |
+|---|---:|---:|---:|---:|
+| Smoke | 2,000 | 500 | 32 | 2 |
+| Light | 4,000 | 800 | 64 | 3 |
+
+- 감성 분류 loss, 관찰 정확도:
+
+| backbone | train loss 변화 | validation loss 변화 | 마지막 train 정확도 | 마지막 validation 정확도 |
+|---|---|---|---:|---:|
+| Smoke | 0.700 → 0.691 | 0.732 → 0.699 | 55.00% | 49.69% |
+| Light | 0.797 → 0.480 | 0.848 → 0.712 | 67.50% | 56.25% |
+※ `eval_iter=5`이므로 정확도는 전체 데이터가 아닌 학습 80개, 검증 320개 샘플 기준이다. loss도 일부 배치에서 측정했다.
+
+- 예측 예시 - Light:
+
+| 리뷰 | 정답 | 예측 |
+|---|---|---|
+| 개재미없다. 감독의 연출력의 한계 | 부정 | 긍정 |
+| 이제서야 보게된 대 명작 연출미가 정말 훌륭하다!!!!!!!! | 긍정 | 긍정 |
+| 블랙 코미디가 싫어요. | 부정 | 부정 |
 
 ---
 
@@ -77,7 +104,7 @@ text
 
 | 증상 (오류 메시지) | 최소 입력 | 실제 tensor 상태·실패한 불변조건 | 원인 | 수정 후 검증 |
 |---|---|---|---|---|
-| | | | | |
+| mean(): ... Got: Long | 정수형 토큰 ID를 넣은 GPT 순전파 | LayerNorm에 실수 임베딩 대신 정수형 ID가 전달됨 | 임베딩을 계산한 뒤에도 후속 레이어에 in_idx를 전달함 | 후속 레이어에 x를 전달하도록 변경 |
 
 ---
 
