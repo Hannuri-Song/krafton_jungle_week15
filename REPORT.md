@@ -49,8 +49,11 @@ text
 ### 2.2 Dataset (`GPTDatasetV1`)·Embedding
 - for문의 마지막 시작 위치가 전체 길이에서 max_length만큼이라는 것을 생각해야 함.
 ### 2.3 Attention (single-head, causal multi-head)
+- Q·K·V를 head별로 분리할 때 reshape 후 transpose하여 축 순서를 맞춰야 함.
 ### 2.4 Block·GPT (LayerNorm, FeedForward, TransformerBlock, GPTModel, `calc_loss_batch`, generation)
+- loss 계산 시 logits를 전부 flatten하면 어휘 차원까지 사라지므로, 앞의 두 차원만 합쳐 (B*T, V)로 만들고 target은 (B*T,)로 펼쳐야 함.
 ### 2.5 분류 (`prepare_for_classification`, `last_token_logits`)
+- 출력층을 2개 클래스용으로 교체하고 마지막 블록·final_norm·출력층만 학습하게 함. 앞쪽 층의 가중치는 유지하고, 마지막 블록·final_norm·출력층만 조정해 학습시킬 파라미터를 줄여 계산 비용을 줄임.
 
 ---
 
@@ -138,15 +141,18 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 
 | 출처 (교재 / HINTS.md 단계 / 동료 / AI) | 질문·참고 내용 | 먼저 시도한 것 | 직접 검증한 방법 |
 |---|---|---|---|
-| | | | |
+| 교재 | 1장 ~ 6장 | 교재의 코드 읽고 이해 | 노트북을 활용한 검증 |
+| HINTS.md | Day4, 5 3단계 | 교재의 코드와 TODO 기반으로 구현 | 힌트를 참고한 뒤 노트북 테스트 검증 |
+| AI | 개념과 코드 리뷰 | 직접 고치지 못한 에러 코드에 대한 디버깅 | 교재의 코드와 어떤 차이가 있는지 비교 |
+| 유튜브 영상 | 개념 학습 | 교재 회독 | 교재와 소스코드와 유튜브의 내용 교차 검증 |
 
 ---
 
 ## 7. 회고
 
-- 이해한 개념:
-- 남은 질문:
-- 다시 구현할 때 확인할 것:
+- 이해한 개념: 
+- 남은 질문: loss가 감소해도 생성 문장이 부자연스럽고 분류 정확도의 개선이 제한적인 이유.
+- 다시 구현할 때 확인할 것: loss 감소만으로 구현의 정확성을 판단하지 않고, self-attention과 잔차 연결이 의도한 구조대로 작동하는지도 확인하기.
 
 ---
 
