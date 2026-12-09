@@ -136,7 +136,7 @@ def last_token_logits(model, input_batch, pad_token_id=0):
         같은 문장인데 padding 길이만 달라도 결과가 바뀝니다. 테스트가 이걸 잡습니다.
     """
     logits = model(input_batch)
-    last = ((input_batch != pad_token_id).sum(dim = 1) -1).clamp(min = 0)
+    last = ((input_batch != pad_token_id).sum(dim = 1) - 1).clamp(min = 0)
 
     return logits[torch.arange(input_batch.shape[0], device = logits.device), last]
     raise NotImplementedError("last_token_logits를 구현하세요.")
