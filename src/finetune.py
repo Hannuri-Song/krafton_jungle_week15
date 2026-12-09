@@ -97,7 +97,23 @@ def prepare_for_classification(model, num_classes=2):
 
     out_head를 교체하면 이 model로는 더 이상 다음 token을 생성할 수 없습니다.
     """
-    raise NotImplementedError("prepare_for_classification을 구현하세요.")
+    # 사전 학습된 가중치를 먼저 모두 동결합니다.
+    model.requires_grad_(False)
+
+    # 어휘 점수 대신 클래스 점수를 내도록 출력층을 바꿉니다.
+    # 새 출력층은 기존 출력층과 같은 장치와 자료형을 사용합니다.
+    old_head = model.out_head
+    model.out_head = nn.Linear(
+        old_head.in_features,
+        num_classes,
+        device=old_head.weight.device,
+        dtype=old_head.weight.dtype,
+    )
+
+    # 새 출력층과 함께 마지막 Transformer 블록과 최종 정규화 층을 학습합니다.
+    model.trf_blocks[-1].requires_grad_(True)
+    model.final_norm.requires_grad_(True)
+    return model
 
 
 def last_token_logits(model, input_batch, pad_token_id=0):
@@ -119,7 +135,17 @@ def last_token_logits(model, input_batch, pad_token_id=0):
         뒤쪽이 <pad>로 채워져 있으면 padding 자리를 읽게 됩니다.
         같은 문장인데 padding 길이만 달라도 결과가 바뀝니다. 테스트가 이걸 잡습니다.
     """
-    raise NotImplementedError("last_token_logits를 구현하세요.")
+    # 각 토큰 위치의 클래스 점수를 구합니다. (B, T, num_classes)
+    logits = model(input_batch)
+
+    # 오른쪽 패딩을 제외한 길이에서 1을 빼면 마지막 유효 위치입니다.
+    # 전부 패딩이면 첫 위치(0)를 사용합니다.
+    valid_lengths = (input_batch != pad_token_id).sum(dim=1)
+    last_positions = (valid_lengths - 1).clamp(min=0)
+
+    # 각 샘플의 마지막 유효 위치에서 클래스 점수 한 줄을 고릅니다.
+    batch_indices = torch.arange(logits.shape[0], device=logits.device)
+    return logits[batch_indices, last_positions]
 
 
 def calc_accuracy_loader(data_loader, model, device, num_batches=None, pad_token_id=0):
